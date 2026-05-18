@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paint 2</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+<body>
+
+    <div id="splash-screen">
+        <h1 id="splash-title">Paint 2</h1>
+    </div>
+
+    <div id="room-selection-container" class="escondido">
+        <div class="auth-box">
+            <h1>Paint 2</h1>
+            <p>Gerenciamento de Salas</p>
+            <div class="btn-row" style="flex-direction: column;">
+                <button id="btn-open-create">Criar Sala</button>
+                <button id="btn-open-join" style="background: #4da6ff;">Entrar em Sala</button>
+            </div>
+
+            <div id="form-create-room" class="escondido" style="margin-top: 20px; border-top: 1px solid #4a433d; padding-top: 15px;">
+                <label>Nome da Sala</label>
+                <input type="text" id="create-room-name" placeholder="Ex: Sala dos Amigos">
+                <label>Código da Sala (6 dígitos)</label>
+                <input type="text" id="create-room-code" maxlength="6">
+                <button id="btn-submit-create" style="width:100%; margin-top: 10px; background: #5cb85c;">Confirmar Criação</button>
+            </div>
+
+            <div id="form-join-room" class="escondido" style="margin-top: 20px; border-top: 1px solid #4a433d; padding-top: 15px;">
+                <label>Código da Sala</label>
+                <input type="text" id="join-room-code" maxlength="6" placeholder="Digite os 6 dígitos">
+                <button id="btn-submit-join" style="width:100%; margin-top: 10px; background: #4da6ff;">Entrar</button>
+            </div>
+            
+            <div id="room-error-msg" style="color: #ff4d4d; font-size: 12px; text-align: center; margin-top: 10px;"></div>
+        </div>
+    </div>
+
+    <div id="game-area" class="escondido">
+        <canvas id="stage"></canvas>
+        <div id="eraser-cursor" class="escondido"></div>
+
+        <div id="ui-info">
+            <div id="user-display">Jogador: <span>{{ user_name }}</span></div>
+            <div id="room-display">
+                <div>Sala: <span id="info-room-name"></span> (<span id="info-room-code"></span>)</div>
+                <button id="btn-toggle-players">Jogadores (<span id="players-count">1</span>/15) ▼</button>
+                <div id="players-list" class="escondido"></div>
+                <div id="room-logs"></div>
+            </div>
+        </div>
+
+        <div id="paint-toolbar">
+            <div class="tool-section">
+                <label>Cor</label>
+                <input type="color" id="color-wheel" value="#000000">
+                <div class="palette-grid">
+                    <div class="color-palette" style="background: #000000;" data-color="#000000"></div>
+                    <div class="color-palette" style="background: #555555;" data-color="#555555"></div>
+                    <div class="color-palette" style="background: #aaaaaa;" data-color="#aaaaaa"></div>
+                    <div class="color-palette" style="background: #ffffff;" data-color="#ffffff"></div>
+                    <div class="color-palette" style="background: #ff0000;" data-color="#ff0000"></div>
+                    <div class="color-palette" style="background: #8b0000;" data-color="#8b0000"></div>
+                    <div class="color-palette" style="background: #ff8c00;" data-color="#ff8c00"></div>
+                    <div class="color-palette" style="background: #ffd700;" data-color="#ffd700"></div>
+                    <div class="color-palette" style="background: #00ff00;" data-color="#00ff00"></div>
+                    <div class="color-palette" style="background: #006400;" data-color="#006400"></div>
+                    <div class="color-palette" style="background: #00ffff;" data-color="#00ffff"></div>
+                    <div class="color-palette" style="background: #0000ff;" data-color="#0000ff"></div>
+                    <div class="color-palette" style="background: #00008b;" data-color="#00008b"></div>
+                    <div class="color-palette" style="background: #800080;" data-color="#800080"></div>
+                    <div class="color-palette" style="background: #ff69b4;" data-color="#ff69b4"></div>
+                    <div class="color-palette" style="background: #8b4513;" data-color="#8b4513"></div>
+                    <div class="color-palette" style="background: #d2b48c;" data-color="#d2b48c"></div>
+                    <div class="color-palette" style="background: #ffe4b5;" data-color="#ffe4b5"></div>
+                </div>
+            </div>
+            
+            <div class="tool-section">
+                <label>Modo</label>
+                <button id="tool-brush" class="tool-btn active">Pincel</button>
+                <button id="tool-eraser" class="tool-btn">Borracha</button>
+            </div>
+
+            <div class="tool-section">
+                <label>Estilo do Pincel</label>
+                <select id="brush-type">
+                    <option value="round">Redondo</option>
+                    <option value="square">Quadrado</option>
+                </select>
+            </div>
+
+            <div class="tool-section">
+                <label>Tamanho: <span id="size-val">5px</span></label>
+                <input type="range" id="brush-size" min="1" max="50" value="5">
+            </div>
+        </div>
+
+        <div id="menu-container">
+            <img src="{{ url_for('static', filename='img/menu.png') }}" id="btn-menu" class="icone-btn">
+            
+            <div id="menu-dropdown" class="escondido">
+                <img src="{{ url_for('static', filename='img/settings.png') }}" id="btn-settings" class="icone-btn">
+                <img src="{{ url_for('static', filename='img/sound.png') }}" id="btn-sound" class="icone-btn">
+                <a href="{{ url_for('logout') }}" id="link-logout">
+                    <img src="{{ url_for('static', filename='img/logout.png') }}" class="icone-btn">
+                </a>
+            </div>
+        </div>
+
+        <div id="modal-settings" class="escondido">
+            <div class="modal-header">
+                <span>Configurações</span>
+                <button id="fechar-settings">✖</button>
+            </div>
+            <div class="config-linha" style="flex-direction: column; align-items: flex-start; gap: 10px;">
+                <label>Volume: <span id="texto-volume">100%</span></label>
+                <input type="range" id="slider-volume" min="0" max="100" value="100" style="width: 100%;">
+            </div>
+        </div>
+
+        <div id="container-chat" class="minimizado">
+            <div id="chat-icone-min">
+                <img src="{{ url_for('static', filename='img/chat.png') }}" style="width: 30px; height: 30px;">
+            </div>
+
+            <div id="chat-header">
+                <span style="color: #ccc; font-size: 14px;">Chat</span>
+                <button id="chat-minimizar">✖</button>
+            </div>
+
+            <div id="chat-conteudo">
+                <div id="chat-mensagens"></div>
+                <div id="chat-input-area">
+                    <input type="text" id="chat-input" placeholder="Diga alguma coisa..." autocomplete="off">
+                    <button id="chat-btn">
+                        <img src="{{ url_for('static', filename='img/send.png') }}" style="width: 20px; height: 20px;">
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>
